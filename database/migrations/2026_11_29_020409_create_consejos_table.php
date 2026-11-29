@@ -1,6 +1,19 @@
 <?php
-namespace App\Models;
-use Illuminate\Database\Eloquent\Model;
-class Consejo extends Model {
-    protected $fillable = ['titulo', 'contenido', 'categoria', 'icono', 'rango_semanas'];
-}
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void {
+        Schema::create('consejos', function (Blueprint $table) {
+            $table->id();
+            $table->string('titulo');
+            $table->text('contenido');
+            $table->string('categoria'); 
+            $table->string('icono')->nullable(); 
+            $table->string('rango_semanas'); 
+            $table->timestamps();
+        });
+    }
+    public function down(): void { Schema::dropIfExists('consejos'); }
+};
