@@ -29,4 +29,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+
+    public function embarazo() { return $this->hasOne(Embarazo::class); }
+    public function vacunas() { return $this->belongsToMany(Vacuna::class, 'user_vacunas')->withPivot('fecha_aplicacion')->withTimestamps(); }
+    public function citasMedicas() { return $this->hasMany(CitaMedica::class); }
+    public function notas() { return $this->hasMany(Nota::class); }
+    public function notificaciones() { return $this->hasMany(Notificacion::class); }
+    public function historias() { return $this->hasMany(Historia::class); }
 }
