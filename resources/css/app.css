@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --mamup-pink: #F28BAB;
+        --mamup-pink-light: #FDF2F6;
+        --mamup-purple: #D6BCE8;
+        --mamup-purple-light: #F4EBF7;
+        --mamup-text: #3A2D35;
+        --mamup-gray: #8A7A82;
+        --mamup-bg: #FFF8FA;
+    }
+    body {
+        background-color: var(--mamup-bg);
+        color: var(--mamup-text);
+        font-family: 'Nunito', sans-serif;
+    }
+}
+
+@layer components {
+    .card-mamup {
+        @apply bg-white rounded-2xl p-4 shadow-sm border border-pink-50 mb-4;
+    }
+    .btn-mamup {
+        @apply bg-[#F28BAB] text-white font-bold py-3 px-6 rounded-full shadow-md hover:bg-[#E07A9A] transition;
+    }
+    .nav-bottom {
+        @apply fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-around py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.05)];
+    }
+    .nav-item {
+        @apply flex flex-col items-center text-xs text-gray-400;
+    }
+    .nav-item.active {
+        @apply text-[#F28BAB];
+    }
+    .tag-pill {
+        @apply text-xs font-semibold px-3 py-1 rounded-full;
+    }
+}
