@@ -1,13 +1,26 @@
 <script setup>
 import MamupLayout from '@/Layouts/MamupLayout.vue';
 import { Link } from '@inertiajs/vue3';
+
+defineProps({
+    semanaActual: Number,
+    nombreBebe: String
+});
 </script>
 
 <template>
     <MamupLayout title="Inicio">
         <div class="mb-6">
-            <h2 class="text-2xl font-bold text-gray-800">Hola, Milena 👋</h2>
-            <p class="text-gray-500 text-sm">Semana 32 de embarazo</p>
+            <!-- CORRECCIÓN AQUÍ: Agregado el v-if para evitar el error de null -->
+            <h2 class="text-2xl font-bold text-gray-800" v-if="$page.props.auth?.user">
+                Hola, {{ $page.props.auth.user.name }} 👋
+            </h2>
+            <h2 class="text-2xl font-bold text-gray-800" v-else>
+                Hola 👋
+            </h2>
+            
+            <p class="text-gray-500 text-sm" v-if="semanaActual > 0">Semana {{ semanaActual }} de embarazo</p>
+            <p class="text-gray-500 text-sm" v-else>¡Configura tu embarazo en tu perfil!</p>
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-6">
@@ -64,7 +77,7 @@ import { Link } from '@inertiajs/vue3';
                 <span class="text-xl">👥</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">Compañero</span>
             </Link>
-            <Link href="/perfil" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
+            <Link href="/perfil-embarazo" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
                 <span class="text-xl">👤</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">Perfil</span>
             </Link>
