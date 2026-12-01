@@ -1,27 +1,22 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controller\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+    return redirect()->route('dashboard');
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', function () { return Inertia::render('Dashboard'); })->name('dashboard');
+    Route::get('/consejos', function () { return Inertia::render('Consejos'); })->name('consejos');
+    Route::get('/notificaciones', function () { return Inertia::render('Notificaciones'); })->name('notificaciones');
+    Route::get('/vacunas', function () { return Inertia::render('Vacunas'); })->name('vacunas');
+    Route::get('/historias', function () { return Inertia::render('Historias'); })->name('historias');
+    Route::get('/posparto', function () { return Inertia::render('Posparto'); })->name('posparto');
+    Route::get('/companero', function () { return Inertia::render('Companero'); })->name('companero');
 });
 
 require __DIR__.'/auth.php';
