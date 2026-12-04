@@ -1,5 +1,15 @@
+<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Carbon\Carbon;
+
+class DashboardController extends Controller
+{
     public function index()
     {
+        // Obtenemos el usuario logueado
         $user = Auth::user();
         $embarazo = $user->embarazo;
         $semanaActual = 0;
@@ -10,6 +20,11 @@
             $semanaActual = $fechaMenstruacion->diffInWeeks(Carbon::now());
             $nombreBebe = $embarazo->nombre_bebe ?? 'Bebé';
         }
+
+        return Inertia::render('Dashboard', [
+            'semanaActual' => $semanaActual,
+            'nombreBebe' => $nombreBebe
+        ]);
 
         // Lógica del Bebé Guía
         $mensajeGuia = "¡Hola mamá! ¿Cómo te sientes hoy? 😊";
@@ -28,4 +43,15 @@
             'nombreBebe' => $nombreBebe,
             'mensajeGuia' => $mensajeGuia
         ]);
+
+                // Cálculo del tamaño del bebé
+        $tamanos = [
+            8 => 'Frambuesa', 12 => 'Lima', 16 => 'Aguacate', 20 => 'Plátano', 
+            24 => 'Mazorca', 28 => 'Berenjena', 32 => 'Piña', 36 => 'Melón', 40 => 'Sandía'
+        ];
+        $tamanoBebe = 'Semilla';
+        foreach ($tamanos as $semana => $tamano) {
+            if ($semanaActual >= $semana) $tamanoBebe = $tamano;
+        }
     }
+}

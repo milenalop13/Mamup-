@@ -2,11 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Notificacion extends Model
 {
-    //
+    use HasFactory;
+
+    // Le decimos a Laravel que use tu tabla en español
+    protected $table = 'notificaciones';
+
     protected $fillable = ['user_id', 'titulo', 'mensaje', 'tipo', 'leida'];
-    public function user() { return $this->belongsTo(User::class); }
+    
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

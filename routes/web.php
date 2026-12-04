@@ -8,20 +8,27 @@ use App\Http\Controllers\CitaMedicaController;
 use App\Http\Controllers\NotaController;
 use App\Http\Controllers\VacunaController;
 use App\Http\Controllers\HistoriaController;
+use App\Http\Controllers\NotificacionController; // <-- Agregado
+use App\Http\Controllers\CompaneroController; // <-- Agregado
+use App\Http\Controllers\CuidadoController; // <-- Agregado
+use App\Http\Controllers\ConsejoController; // <-- Agregado
+use App\Http\Controllers\BebeGuiaController; // <-- Agregado
+use App\Http\Controllers\BebeController; // <-- Agregado
+
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // Redirigir la raíz al dashboard (si no está logueado, el middleware lo manda al login)
 Route::get('/', function () {
-    return redirect()->route('Dashboard');
+    return redirect()->route('dashboard'); // <-- Corregido a minúscula
 });
 
 // Todas las rutas protegidas por autenticación
 Route::middleware(['auth', 'verified'])->group(function () {
     
     // 1. Dashboard principal (Dinámico)
-    Route::get('/Dashboard', [DashboardController::class, 'index'])->name('Dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard'); // <-- Corregido a minúscula
     
     // 2. Rutas del Embarazo (Perfil)
     Route::get('/perfil-embarazo', [EmbarazoController::class, 'index'])->name('perfil-embarazo');
@@ -48,15 +55,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 7. Ruta de Posparto
     Route::get('/posparto', [PospartoController::class, 'index'])->name('posparto');
 
-    // 8. Vistas estáticas (que aún no tienen controlador o base de datos)
+    // 8. Vistas estáticas
     Route::get('/consejos', function () { return Inertia::render('Consejos'); })->name('consejos');
-    Route::get('/notificaciones', function () { return Inertia::render('Notificaciones'); })->name('notificaciones');
-    Route::get('/companero', function () { return Inertia::render('Companero'); })->name('companero');
+    
+    // 9. Notificaciones
+    
+    Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('notificaciones');
+    Route::patch('/notificaciones/{notificacion}/leer', [NotificacionController::class, 'marcarLeida'])->name('notificaciones.leer');
+    Route::delete('/notificaciones/{notificacion}', [NotificacionController::class, 'destroy'])->name('notificaciones.destroy');
 
-    // 9. Rutas de Perfil de Breeze (por defecto)
+    // 10. Compañero
+    Route::get('/companero', [CompaneroController::class, 'index'])->name('companero');
+    Route::post('/companero', [CompaneroController::class, 'vincular'])->name('companero.vincular');
+
+    // 11. Rutas de Perfil de Breeze (por defecto)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // 12.Autocuidado
+    Route::get('/autocuidado', [CuidadoController::class, 'index'])->name('autocuidado');
+    Route::post('/autocuidado', [CuidadoController::class, 'store'])->name('autocuidado.store');
+
+    // 13. Consejos
+    Route::get('/consejos', [ConsejoController::class, 'index'])->name('consejos');
+
+    // 14. BebeGuia
+    Route::post('/bebe-guia', [BebeGuiaController::class, 'responder'])->name('bebe-guia');
+
+    // Nuevas rutas de la Parte 5
+    Route::get('/bebe', [BebeController::class, 'index'])->name('bebe');
+    Route::get('/faq', function () { return Inertia::render('Faq'); })->name('faq');
 });
 
 require __DIR__.'/auth.php';

@@ -10,6 +10,7 @@ class NotificacionController extends Controller
 {
     public function index()
     {
+        // Usamos la relación 'notificaciones' que creamos en el modelo User
         $notificaciones = Auth::user()->notificaciones()->latest()->get();
         return Inertia::render('Notificaciones', ['notificaciones' => $notificaciones]);
     }

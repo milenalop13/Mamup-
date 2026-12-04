@@ -1,5 +1,13 @@
 <script setup>
 import MamupLayout from '@/Layouts/MamupLayout.vue';
+import { ref } from 'vue';
+
+const props = defineProps({ consejos: Object });
+const abierto = ref(null);
+
+const toggle = (categoria) => {
+    abierto.value = abierto.value === categoria ? null : categoria;
+};
 </script>
 
 <template>
@@ -11,23 +19,26 @@ import MamupLayout from '@/Layouts/MamupLayout.vue';
         </div>
 
         <div class="space-y-3">
-            <div class="bg-[#E8F5E9] rounded-2xl p-4 flex justify-between items-center cursor-pointer">
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl">🌿</span>
-                    <div>
-                        <h4 class="font-bold text-gray-800">Recuperación Física</h4>
-                        <p class="text-xs text-green-600">4 temas</p>
+            <div v-for="(items, categoria) in consejos" :key="categoria">
+                <!-- Botón del Acordeón -->
+                <div @click="toggle(categoria)" class="bg-[#E8F5E9] rounded-2xl p-4 flex justify-between items-center cursor-pointer mb-2">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">{{ items[0].icono }}</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800">{{ categoria }}</h4>
+                            <p class="text-xs text-green-600">{{ items.length }} temas</p>
+                        </div>
+                    </div>
+                    <span class="text-green-600 transition-transform" :class="abierto === categoria ? 'rotate-180' : ''">▼</span>
+                </div>
+                
+                <!-- Contenido desplegable -->
+                <div v-if="abierto === categoria" class="space-y-2 mb-4 pl-2">
+                    <div v-for="item in items" :key="item.id" class="card-mamup">
+                        <h5 class="font-bold text-sm text-gray-800">{{ item.titulo }}</h5>
+                        <p class="text-xs text-gray-600 mt-1">{{ item.contenido }}</p>
                     </div>
                 </div>
-                <span class="text-green-600">▼</span>
-            </div>
-            <div class="card-mamup flex justify-between items-center">
-                <span class="text-sm font-semibold text-gray-700">Descanso y cicatrización</span>
-                <span class="text-gray-400">▼</span>
-            </div>
-            <div class="card-mamup flex justify-between items-center">
-                <span class="text-sm font-semibold text-gray-700">Hemorragia posparto (loquios)</span>
-                <span class="text-gray-400">▼</span>
             </div>
         </div>
     </MamupLayout>
