@@ -99,10 +99,6 @@ const enviarMensaje = async () => {
                 <span class="text-xl">📖</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">Historias</span>
             </Link>
-            <Link href="/posparto" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
-                <span class="text-xl">🌸</span>
-                <span class="text-xs font-semibold mt-1 text-gray-600">Posparto</span>
-            </Link>
             <Link href="/faq" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
                 <span class="text-xl">❓</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">FAQ</span>

@@ -19,6 +19,7 @@ const user = usePage().props.auth.user;
 const form = useForm({
     name: user.name,
     email: user.email,
+    foto_perfil: null, // Agregamos el campo para la foto
 });
 </script>
 
@@ -26,21 +27,21 @@ const form = useForm({
     <section>
         <header>
             <h2 class="text-lg font-medium text-gray-900">
-                Profile Information
+                Información del Perfil
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Update your account's profile information and email address.
+                Actualiza la información de tu cuenta y tu foto de perfil.
             </p>
         </header>
 
+        <!-- IMPORTANTE: forceFormData: true es obligatorio para subir archivos -->
         <form
-            @submit.prevent="form.patch(route('profile.update'))"
+            @submit.prevent="form.post(route('profile.update'), { preserveScroll: true, forceFormData: true })"
             class="mt-6 space-y-6"
         >
             <div>
-                <InputLabel for="name" value="Name" />
-
+                <InputLabel for="name" value="Nombre" />
                 <TextInput
                     id="name"
                     type="text"
@@ -50,13 +51,11 @@ const form = useForm({
                     autofocus
                     autocomplete="name"
                 />
-
                 <InputError class="mt-2" :message="form.errors.name" />
             </div>
 
             <div>
-                <InputLabel for="email" value="Email" />
-
+                <InputLabel for="email" value="Correo Electrónico" />
                 <TextInput
                     id="email"
                     type="email"
@@ -65,20 +64,36 @@ const form = useForm({
                     required
                     autocomplete="username"
                 />
-
                 <InputError class="mt-2" :message="form.errors.email" />
+            </div>
+
+            <!-- NUEVO CAMPO: Foto de Perfil -->
+            <div>
+                <InputLabel for="foto_perfil" value="Foto de Perfil" />
+                <input
+                    id="foto_perfil"
+                    type="file"
+                    @input="form.foto_perfil = $event.target.files[0]"
+                    class="mt-1 block w-full text-sm text-gray-500
+                           file:mr-4 file:py-2 file:px-4
+                           file:rounded-full file:border-0
+                           file:text-sm file:font-semibold
+                           file:bg-pink-50 file:text-pink-700
+                           hover:file:bg-pink-100"
+                />
+                <InputError class="mt-2" :message="form.errors.foto_perfil" />
             </div>
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">
                 <p class="mt-2 text-sm text-gray-800">
-                    Your email address is unverified.
+                    Tu correo electrónico no está verificado.
                     <Link
                         :href="route('verification.send')"
                         method="post"
                         as="button"
                         class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                     >
-                        Click here to re-send the verification email.
+                        Haz clic aquí para reenviar el correo de verificación.
                     </Link>
                 </p>
 
@@ -86,12 +101,12 @@ const form = useForm({
                     v-show="status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-green-600"
                 >
-                    A new verification link has been sent to your email address.
+                    Se ha enviado un nuevo enlace de verificación a tu correo.
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Save</PrimaryButton>
+                <PrimaryButton :disabled="form.processing">Guardar</PrimaryButton>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -103,7 +118,7 @@ const form = useForm({
                         v-if="form.recentlySuccessful"
                         class="text-sm text-gray-600"
                     >
-                        Saved.
+                        Guardado.
                     </p>
                 </Transition>
             </div>

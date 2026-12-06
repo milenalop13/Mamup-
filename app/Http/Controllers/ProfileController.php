@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\ProfileUpdateRequest; // (Opcional, lo dejamos por si acaso)
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,17 +27,39 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(Request $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        // 1. Validamos los datos, incluyendo la foto
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$request->user()->id,
+            'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Máximo 2MB
+        ]);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user = $request->user();
+        
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+        ];
+
+        // 2. Si el usuario subió una foto, la guardamos
+        if ($request->hasFile('foto_perfil')) {
+            // Guarda la imagen en storage/app/public/perfiles
+            $path = $request->file('foto_perfil')->store('perfiles', 'public');
+            $data['foto_perfil'] = $path;
         }
 
-        $request->user()->save();
+        // 3. Actualizamos los datos del usuario
+        $user->fill($data);
 
-        return Redirect::route('profile.edit');
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**

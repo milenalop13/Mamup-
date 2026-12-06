@@ -68,5 +68,16 @@ defineProps({
             <span>✅</span>
             <span class="text-sm font-bold">{{ $page.props.flash.success }}</span>
         </div>
+
+        <!-- En el Header -->
+        <Link href="/profile" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm overflow-hidden border border-gray-200">
+            <img 
+                v-if="$page.props.auth.user.foto_perfil" 
+                :src="`/storage/${$page.props.auth.user.foto_perfil}`" 
+                class="w-full h-full object-cover"
+                alt="Foto"
+            >
+            <span v-else class="text-xl">⚙️</span>
+        </Link>
     </div>
 </template>

@@ -14,6 +14,7 @@ use App\Http\Controllers\CuidadoController; // <-- Agregado
 use App\Http\Controllers\ConsejoController; // <-- Agregado
 use App\Http\Controllers\BebeGuiaController; // <-- Agregado
 use App\Http\Controllers\BebeController; // <-- Agregado
+use App\Http\Controllers\GoogleController;
 
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -52,40 +53,47 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/historias', [HistoriaController::class, 'index'])->name('historias');
     Route::post('/historias', [HistoriaController::class, 'store'])->name('historias.store');
 
-    // 7. Ruta de Posparto
-    Route::get('/posparto', [PospartoController::class, 'index'])->name('posparto');
 
-    // 8. Vistas estáticas
+    // 7. Vistas estáticas
     Route::get('/consejos', function () { return Inertia::render('Consejos'); })->name('consejos');
     
-    // 9. Notificaciones
+    // 8. Notificaciones
     
     Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('notificaciones');
     Route::patch('/notificaciones/{notificacion}/leer', [NotificacionController::class, 'marcarLeida'])->name('notificaciones.leer');
     Route::delete('/notificaciones/{notificacion}', [NotificacionController::class, 'destroy'])->name('notificaciones.destroy');
 
-    // 10. Compañero
+    // 9. Compañero
     Route::get('/companero', [CompaneroController::class, 'index'])->name('companero');
     Route::post('/companero', [CompaneroController::class, 'vincular'])->name('companero.vincular');
 
-    // 11. Rutas de Perfil de Breeze (por defecto)
+    // 10. Rutas de Perfil de Breeze (por defecto)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // 12.Autocuidado
+    // 11. Autocuidado
     Route::get('/autocuidado', [CuidadoController::class, 'index'])->name('autocuidado');
     Route::post('/autocuidado', [CuidadoController::class, 'store'])->name('autocuidado.store');
 
-    // 13. Consejos
+    // 12. Consejos
     Route::get('/consejos', [ConsejoController::class, 'index'])->name('consejos');
 
-    // 14. BebeGuia
+    // 13. BebeGuia
     Route::post('/bebe-guia', [BebeGuiaController::class, 'responder'])->name('bebe-guia');
 
-    // Nuevas rutas de la Parte 5
+    //14. Nuevas rutas de la Parte 5
     Route::get('/bebe', [BebeController::class, 'index'])->name('bebe');
     Route::get('/faq', function () { return Inertia::render('Faq'); })->name('faq');
+
+    // 15. Rutas de Administrador
+    Route::middleware(['admin'])->group(function () {
+        Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+    });
+
+    // 16. Rutas de Google OAuth
+    Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 });
 
 require __DIR__.'/auth.php';
