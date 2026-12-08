@@ -33,3 +33,4 @@ RUN npm install && npm run build
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Comando de inicio: ejecuta las migraciones y enciende Apache
+CMD php artisan migrate --force && php artisan db:seed --class=MamupSeeder --force && apache2-foreground

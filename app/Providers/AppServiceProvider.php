@@ -2,26 +2,21 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL; // <-- Importante
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
-
     public function boot(): void
     {
-        Schema::defaultStringLength(191);
+        // Forzar HTTPS solo cuando estemos en el servidor (producción)
+        if (config('app.env') === 'production') {
+            URL::forceScheme('https');
+        }
     }
 }
