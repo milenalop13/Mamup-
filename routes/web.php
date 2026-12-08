@@ -128,6 +128,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
     });
+
+    // rutas de health check para Kubernetes
+    Route::get('/healthz', function () {
+    return response('OK', 200);
+});
 });
 
     // 20. Rutas de Google OAuth (Fuera del middleware auth porque el usuario aún no está logueado)
