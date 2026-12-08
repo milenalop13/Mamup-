@@ -1,38 +1,46 @@
 <script setup>
 import MamupLayout from '@/Layouts/MamupLayout.vue';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
-const faqs = [
-    { pregunta: '¿Cómo calculo mi semana de embarazo?', respuesta: 'MamUp lo calcula automáticamente basándose en la fecha de tu última menstruación que ingresaste en tu perfil.' },
-    { pregunta: '¿Puedo usar la app si mi pareja no está?', respuesta: '¡Claro! El Modo Compañero es opcional. Puedes llevar tu seguimiento sola si lo prefieres.' },
-    { pregunta: '¿Las vacunas son obligatorias?', respuesta: 'Siempre debes consultar con tu médico. La app te muestra el esquema recomendado, pero tu doctor es quien decide.' },
-    { pregunta: '¿Mis datos están seguros?', respuesta: 'Sí, toda tu información se guarda en tu base de datos privada y no se comparte con nadie.' },
-];
-
+const props = defineProps({ faqs: Array, categorias: Array });
+const filtro = ref('Todas');
+const busqueda = ref('');
 const abierto = ref(null);
-const toggle = (index) => {
-    abierto.value = abierto.value === index ? null : index;
-};
+
+const faqsFiltradas = computed(() => {
+    let resultado = props.faqs;
+    if (filtro.value !== 'Todas') resultado = resultado.filter(f => f.categoria === filtro.value);
+    if (busqueda.value) resultado = resultado.filter(f => f.pregunta.toLowerCase().includes(busqueda.value.toLowerCase()));
+    return resultado;
+});
+
+const toggle = (id) => { abierto.value = abierto.value === id ? null : id; };
 </script>
 
 <template>
     <MamupLayout title="Preguntas Frecuentes">
-        <div class="bg-[#F4EBF7] rounded-2xl p-6 text-center mb-6">
-            <span class="text-4xl">❓</span>
-            <h2 class="text-xl font-bold text-gray-800 mt-2">¿Tienes dudas?</h2>
-            <p class="text-xs text-gray-500">Aquí resolvemos las más comunes</p>
+        <!-- Buscador -->
+        <div class="relative mb-4">
+            <input v-model="busqueda" type="text" placeholder="Buscar preguntas..." class="w-full bg-white rounded-2xl p-4 pl-12 text-sm shadow-sm border-none focus:ring-2 focus:ring-pink-300">
+            <span class="absolute left-4 top-4 text-gray-400">🔍</span>
         </div>
 
-        <div class="space-y-3">
-            <div v-for="(faq, index) in faqs" :key="index" class="card-mamup cursor-pointer" @click="toggle(index)">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-gray-800 text-sm">{{ faq.pregunta }}</h3>
-                    <span class="text-[#F28BAB] transition-transform" :class="abierto === index ? 'rotate-180' : ''">▼</span>
-                </div>
-                <p v-if="abierto === index" class="text-sm text-gray-600 mt-3 pt-3 border-t border-gray-100">
-                    {{ faq.respuesta }}
-                </p>
+        <!-- Filtros -->
+        <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
+            <button @click="filtro = 'Todas'" :class="filtro === 'Todas' ? 'bg-[#F28BAB] text-white' : 'bg-white text-gray-500 border'" class="tag-pill whitespace-nowrap">Todas</button>
+            <button v-for="cat in categorias" :key="cat" @click="filtro = cat" :class="filtro === cat ? 'bg-[#F28BAB] text-white' : 'bg-white text-gray-500 border'" class="tag-pill whitespace-nowrap">
+                {{ cat === 'Salud' ? '🏥' : cat === 'Nutrición' ? '🥗' : cat === 'Ejercicio' ? '🏃‍♀️' : '👶' }} {{ cat }}
+            </button>
+        </div>
+
+        <!-- Lista -->
+        <div v-if="faqsFiltradas.length === 0" class="text-center text-gray-500 mt-6">No hay preguntas en esta categoría.</div>
+        <div v-for="faq in faqsFiltradas" :key="faq.id" class="card-mamup cursor-pointer" @click="toggle(faq.id)">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-sm">{{ faq.pregunta }}</h3>
+                <span class="text-[#F28BAB] transition-transform" :class="abierto === faq.id ? 'rotate-180' : ''">▼</span>
             </div>
+            <p v-if="abierto === faq.id" class="text-sm text-gray-600 mt-3 pt-3 border-t border-gray-100">{{ faq.respuesta }}</p>
         </div>
     </MamupLayout>
 </template>

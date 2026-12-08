@@ -10,9 +10,30 @@ class NotificacionController extends Controller
 {
     public function index()
     {
-        // Usamos la relación 'notificaciones' que creamos en el modelo User
-        $notificaciones = Auth::user()->notificaciones()->latest()->get();
-        return Inertia::render('Notificaciones', ['notificaciones' => $notificaciones]);
+        $user = Auth::user();
+        $notificaciones = $user->notificaciones()->latest()->get();
+        
+        return Inertia::render('Notificaciones', [
+            'notificaciones' => $notificaciones,
+            // Forzamos a que sea un booleano real (true o false)
+            'notificaciones_activas' => (bool) $user->notificaciones_activas 
+        ]);
+    }
+
+    public function toggleNotificaciones(Request $request)
+    {
+        $user = Auth::user();
+        // Invertimos el valor actual (si es true, lo pasa a false, y viceversa)
+        $user->notificaciones_activas = !$user->notificaciones_activas;
+        $user->save();
+        
+        return redirect()->back();
+    }
+
+    public function marcarTodasLeidas()
+    {
+        Auth::user()->notificaciones()->update(['leida' => true]);
+        return redirect()->back();
     }
 
     public function marcarLeida(Notificacion $notificacion)

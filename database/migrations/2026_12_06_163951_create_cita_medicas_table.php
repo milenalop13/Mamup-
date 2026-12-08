@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
-        Schema::create('citas_medicas', function (Blueprint $table) {
+        Schema::create('cita_medicas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('titulo');
@@ -15,5 +15,5 @@ return new class extends Migration {
             $table->timestamps();
         });
     }
-    public function down(): void { Schema::dropIfExists('citas_medicas'); }
+    public function down(): void { Schema::dropIfExists('cita_medicas'); }
 };

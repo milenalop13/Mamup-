@@ -30,8 +30,18 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
+
+        // Verificamos si la cuenta está desactivada
+        if (auth()->user()->desactivado) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => 'Tu cuenta está desactivada. Contacta a soporte.',
+            ]);
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

@@ -1,28 +1,54 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 defineProps({
     title: String,
 });
+
+const page = usePage();
+
+// Definimos los colores de cada tema
+const temasColores = {
+    rosa: { bg: '#FFF8FA', primary: '#F28BAB', light: '#FDF2F6' },
+    morado: { bg: '#FAF5FF', primary: '#A855F7', light: '#F3E8FF' },
+    naranja: { bg: '#FFF7ED', primary: '#F97316', light: '#FFEDD5' },
+    rojo: { bg: '#FEF2F2', primary: '#EF4444', light: '#FEE2E2' },
+    gris: { bg: '#F9FAFB', primary: '#6B7280', light: '#F3F4F6' },
+    amarillo: { bg: '#FEFCE8', primary: '#EAB308', light: '#FEF9C3' },
+    verde: { bg: '#F0FDF4', primary: '#22C55E', light: '#DCFCE7' },
+    azul: { bg: '#EFF6FF', primary: '#3B82F6', light: '#DBEAFE' }
+};
+
+// Obtenemos el tema actual del usuario o usamos rosa por defecto
+const temaActual = computed(() => {
+    const colorGuardado = page.props.auth?.user?.tema_color || 'rosa';
+    return temasColores[colorGuardado] || temasColores['rosa'];
+});
 </script>
 
 <template>
-    <div class="min-h-screen pb-24" style="background-color: var(--mamup-bg);">
+    <div class="min-h-screen pb-24" :style="{ backgroundColor: temaActual.bg }">
         <!-- Header -->
         <header class="flex items-center justify-between px-6 py-4 bg-white/50 backdrop-blur-md sticky top-0 z-10">
+            <!-- Botón Volver y Título -->
             <div class="flex items-center gap-3">
                 <Link href="/dashboard" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm">
                     <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </Link>
                 <h1 class="text-xl font-bold text-gray-800">{{ title }}</h1>
             </div>
-            <div class="flex gap-2">
+
+            <!-- Iconos de la derecha (Solo Campanita y Ajustes) -->
+            <div class="flex gap-2 items-center">
+                <!-- Campanita de Notificaciones -->
                 <Link href="/notificaciones" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm relative">
                     <span class="text-xl">🔔</span>
                     <span class="absolute top-2 right-2 w-2.5 h-2.5 bg-pink-500 rounded-full border-2 border-white"></span>
                 </Link>
-                <!-- CORREGIDO: Ahora apunta a perfil-embarazo -->
-                <Link href="/perfil-embarazo" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm">
+                
+                <!-- Botón de Ajustes (Engranaje) -->
+                <Link href="/ajustes" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm">
                     <span class="text-xl">⚙️</span>
                 </Link>
             </div>
@@ -50,34 +76,21 @@ defineProps({
                 <span>Notas</span>
             </Link>
             
-            <!-- CORREGIDO: Ahora apunta a /autocuidado -->
             <Link href="/autocuidado" class="nav-item" :class="{ active: $page.url === '/autocuidado' }">
                 <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                 <span>Cuidado</span>
             </Link>
             
-            <!-- CORREGIDO: Apunta a /bebe (puedes crear esta vista luego si quieres o usar el dashboard) -->
             <Link href="/bebe" class="nav-item" :class="{ active: $page.url === '/bebe' }">
                 <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <!-- ... icono ... -->
                 <span>Bebé</span>
             </Link>
         </nav>
-                <!-- Alertas Flash -->
-        <div v-if="$page.props.flash?.success" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 animate-bounce">
+
+        <!-- Alertas Flash (Mensajes de éxito) -->
+        <div v-if="$page.props.flash?.success" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 animate-bounce">
             <span>✅</span>
             <span class="text-sm font-bold">{{ $page.props.flash.success }}</span>
         </div>
-
-        <!-- En el Header -->
-        <Link href="/profile" class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm overflow-hidden border border-gray-200">
-            <img 
-                v-if="$page.props.auth.user.foto_perfil" 
-                :src="`/storage/${$page.props.auth.user.foto_perfil}`" 
-                class="w-full h-full object-cover"
-                alt="Foto"
-            >
-            <span v-else class="text-xl">⚙️</span>
-        </Link>
     </div>
 </template>

@@ -41,6 +41,15 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
             ],
         ]);
+
+         return array_merge(parent::share($request), [
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+            ],
+            'locale' => app()->getLocale(),
+            // AGREGA ESTA LÍNEA:
+            'tema_actual' => $request->user() ? $request->user()->tema_color : 'rosa',
+        ]);
     }
 
     

@@ -107,7 +107,8 @@ const enviarMensaje = async () => {
                 <span class="text-xl">👥</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">Compañero</span>
             </Link>
-            <Link href="/perfil-embarazo" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
+                        <!-- Cambia el href de /perfil-embarazo a /ajustes -->
+            <Link href="/ajustes" class="bg-white rounded-2xl p-3 flex flex-col items-center shadow-sm">
                 <span class="text-xl">👤</span>
                 <span class="text-xs font-semibold mt-1 text-gray-600">Perfil</span>
             </Link>

@@ -38,4 +38,5 @@ class User extends Authenticatable
     public function notificaciones() { return $this->hasMany(Notificacion::class); }
     public function historias() { return $this->hasMany(Historia::class); }
     public function registrosCuidado() { return $this->hasMany(RegistroCuidado::class);}
+    public function calificaciones() { return $this->hasMany(Calificacion::class); }
     }

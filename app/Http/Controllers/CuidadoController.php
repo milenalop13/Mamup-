@@ -15,13 +15,17 @@ class CuidadoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+         $request->validate([
             'peso' => 'nullable|numeric',
             'estado_animo' => 'required|string',
-            'vasos_agua' => 'required|integer|min:0',
+            'nivel_energia' => 'required|integer|min:1|max:5',
+            'sintomas' => 'nullable|array',
+            'vasos_agua' => 'required|integer',
             'fecha' => 'required|date',
         ]);
+
         Auth::user()->registrosCuidado()->create($request->all());
+
         return redirect()->back()->with('success', 'Registro guardado.');
     }
 }

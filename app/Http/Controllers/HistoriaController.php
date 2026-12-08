@@ -8,35 +8,32 @@ use Inertia\Inertia;
 
 class HistoriaController extends Controller
 {
-    public function index()
-    {
-        // Traemos todas las historias con el nombre del usuario que la creó
+    public function index() {
         $historias = Historia::with('user')->latest()->get();
-        $user = Auth::user();
-        $semana = 0;
-        if ($user->embarazo) {
-            $semana = \Carbon\Carbon::parse($user->embarazo->fecha_ultima_menstruacion)->diffInWeeks(now());
-        }
-
-        return Inertia::render('Historias', [
-            'historias' => $historias,
-            'semanaActual' => $semana
-        ]);
+        return Inertia::render('Historias', ['historias' => $historias]);
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'titulo' => 'required|string|max:255',
-            'contenido' => 'required|string',
-        ]);
-
-        Auth::user()->historias()->create([
-            'titulo' => $request->titulo,
-            'contenido' => $request->contenido,
-            'semana' => $request->semana ?? 0,
-        ]);
-
+    public function store(Request $request) {
+        $request->validate(['titulo' => 'required|string|max:255', 'contenido' => 'required|string']);
+        Auth::user()->historias()->create($request->all() + ['semana' => 0]);
         return redirect()->back()->with('success', '¡Historia publicada!');
+    }
+
+    public function update(Request $request, Historia $historia) {
+        if ($historia->user_id !== Auth::id()) { abort(403); }
+        $request->validate(['titulo' => 'required|string|max:255', 'contenido' => 'required|string']);
+        $historia->update($request->all());
+        return redirect()->back()->with('success', 'Historia actualizada.');
+    }
+
+    public function destroy(Historia $historia) {
+        if ($historia->user_id !== Auth::id()) { abort(403); }
+        $historia->delete();
+        return redirect()->back()->with('success', 'Historia eliminada.');
+    }
+
+    public function darLike(Historia $historia) {
+        $historia->increment('me_gusta');
+        return redirect()->back();
     }
 }

@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+    /* 1. Colores por defecto (Tema Rosa) */
     :root {
         --mamup-pink: #F28BAB;
         --mamup-pink-light: #FDF2F6;
@@ -12,6 +13,51 @@
         --mamup-gray: #8A7A82;
         --mamup-bg: #FFF8FA;
     }
+
+    /* 2. Configuración de los demás temas */
+    [data-theme="morado"] {
+        --mamup-pink: #A855F7;
+        --mamup-pink-light: #F3E8FF;
+        --mamup-bg: #FAF5FF;
+    }
+
+    [data-theme="naranja"] {
+        --mamup-pink: #F97316;
+        --mamup-pink-light: #FFEDD5;
+        --mamup-bg: #FFF7ED;
+    }
+
+    [data-theme="rojo"] {
+        --mamup-pink: #EF4444;
+        --mamup-pink-light: #FEE2E2;
+        --mamup-bg: #FEF2F2;
+    }
+
+    [data-theme="gris"] {
+        --mamup-pink: #6B7280;
+        --mamup-pink-light: #F3F4F6;
+        --mamup-bg: #F9FAFB;
+    }
+
+    [data-theme="amarillo"] {
+        --mamup-pink: #EAB308;
+        --mamup-pink-light: #FEF9C3;
+        --mamup-bg: #FEFCE8;
+    }
+    
+    [data-theme="verde"] {
+        --mamup-pink: #22C55E;
+        --mamup-pink-light: #DCFCE7;
+        --mamup-bg: #F0FDF4;
+    }
+    
+    [data-theme="azul"] {
+        --mamup-pink: #3B82F6;
+        --mamup-pink-light: #DBEAFE;
+        --mamup-bg: #EFF6FF;
+    }
+
+    /* 3. Aplicamos el fondo dinámico al body */
     body {
         background-color: var(--mamup-bg);
         color: var(--mamup-text);
@@ -23,18 +69,26 @@
     .card-mamup {
         @apply bg-white rounded-2xl p-4 shadow-sm border border-pink-50 mb-4;
     }
+    
+    /* 4. Botón principal usando la variable del tema */
     .btn-mamup {
-        @apply bg-[#F28BAB] text-white font-bold py-3 px-6 rounded-full shadow-md hover:bg-[#E07A9A] transition;
+        background-color: var(--mamup-pink);
+        @apply text-white font-bold py-3 px-6 rounded-full shadow-md transition;
     }
+    
     .nav-bottom {
         @apply fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-around py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.05)];
     }
+    
     .nav-item {
         @apply flex flex-col items-center text-xs text-gray-400;
     }
+    
+    /* 5. Icono activo del menú usando la variable del tema */
     .nav-item.active {
-        @apply text-[#F28BAB];
+        color: var(--mamup-pink);
     }
+    
     .tag-pill {
         @apply text-xs font-semibold px-3 py-1 rounded-full;
     }

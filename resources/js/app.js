@@ -16,6 +16,11 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
+        // 1. APLICAMOS EL TEMA ANTES DE MONTAR LA APP
+        const tema = props.initialPage.props.tema_actual || 'rosa';
+        document.body.setAttribute('data-theme', tema);
+
+        // 2. MONTAMOS LA APP
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
